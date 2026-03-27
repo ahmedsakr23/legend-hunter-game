@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>أسطورة الصائد</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    :root {
+      --bg: #07111f;
+      --card: rgba(255,255,255,0.08);
+      --line: rgba(255,255,255,0.12);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --gold: #facc15;
+      --red: #ef4444;
+      --pink: #fb7185;
+      --purple: #a855f7;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top, #0f3b82 0%, #081324 35%, #030712 100%);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    .screen {
+      padding: 16px;
+    }
+
+    h1,h2,h3,p { margin: 0; }
+
+    .title {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .title h1 {
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+
+    .title p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.05);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .stat .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat .value {
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      color: white;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 17px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      box-shadow: 0 8px 18px rgba(37,99,235,0.35);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .secondary {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: none;
+    }
+
+    .danger {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      box-shadow: 0 8px 18px rgba(239,68,68,0.28);
+    }
+
+    .success {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      box-shadow: 0 8px 18px rgba(34,197,94,0.28);
+    }
+
+    #hud {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .hudItem {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      text-align: center;
+      padding: 8px 4px;
+    }
+
+    .hudItem .small {
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .hudItem .big {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    #gameWrap {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #game {
+      position: relative;
+      width: 100%;
+      height: 62vh;
+      min-height: 420px;
+      max-height: 760px;
+      overflow: hidden;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background:
+        linear-gradient(to bottom, rgba(255,255,255,0.05), rgba(255,255,255,0.01)),
+        linear-gradient(to bottom, #0ea5e9 0%, #1d4ed8 45%, #0b1220 100%);
+      box-shadow: inset 0 0 50px rgba(255,255,255,0.04), 0 15px 35px rgba(0,0,0,0.35);
+    }
+
+    .star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.85);
+      opacity: 0.8;
+    }
+
+    #player {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #86efac, #22c55e 60%, #166534 100%);
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow:
+        0 0 0 4px rgba(255,255,255,0.08),
+        0 10px 25px rgba(0,0,0,0.35);
+      z-index: 5;
+    }
+
+    #player:before, #player:after {
+      content: "";
+      position: absolute;
+      top: 18px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #052e16;
+    }
+
+    #player:before { left: 16px; }
+    #player:after { right: 16px; }
+
+    #player .mouth {
+      position: absolute;
+      width: 20px;
+      height: 10px;
+      border: 3px solid #052e16;
+      border-top: 0;
+      border-left-color: transparent;
+      border-right-color: transparent;
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 30px;
+    }
+
+    .enemy, .coin, .gem, .bullet, .enemyBullet, .boss, .particle, .textFx {
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .coin {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fde68a, #facc15 60%, #ca8a04 100%);
+      border: 2px solid rgba(255,255,255,0.25);
+      box-shadow: 0 0 14px rgba(250,204,21,0.85);
+    }
+
+    .coin::after {
+      content: "$";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #78350f;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .gem {
+      width: 22px;
+      height: 22px;
+      transform: rotate(45deg);
+      background: linear-gradient(135deg, #7dd3fc, #a855f7);
+      box-shadow: 0 0 16px rgba(168,85,247,0.6);
+      border-radius: 4px;
+    }
+
+    .enemy {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      box-shadow: 0 8px 18px rgba(239,68,68,0.3);
+    }
+
+    .enemy::before, .enemy::after {
+      content: "";
+      position: absolute;
+      top: 11px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .enemy::before { left: 10px; }
+    .enemy::after { right: 10px; }
+
+    .boss {
+      width: 120px;
+      height: 70px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      box-shadow: 0 14px 30px rgba(168,85,247,0.35);
+      z-index: 4;
+    }
+
+    .boss::before, .boss::after {
+      content: "";
+      position: absolute;
+      top: 20px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .boss::before { left: 28px; }
+    .boss::after { right: 28px; }
+
+    .bullet {
+      width: 8px;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(to top, #93c5fd, white);
+      box-shadow: 0 0 12px rgba(255,255,255,0.9);
+      z-index: 3;
+    }
+
+    .enemyBullet {
+      width: 10px;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(to bottom, #fb7185, #7f1d1d);
+      box-shadow: 0 0 12px rgba(251,113,133,0.7);
+      z-index: 3;
+    }
+
+    .particle {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: white;
+      opacity: 0.95;
+    }
+
+    .textFx {
+      color: white;
+      font-weight: bold;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      animation: floatUp 700ms linear forwards;
+      z-index: 9;
+      font-size: 17px;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(-34px); opacity: 0; }
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .controls button {
+      font-size: 22px;
+      padding: 15px;
+    }
+
+    .footerActions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    #shopScreen, #winScreen, #loseScreen, #pauseOverlay, #stageScreen {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(2,6,23,0.66);
+      backdrop-filter: blur(5px);
+      padding: 16px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 340px;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+    }
+
+    .modal h2 {
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+
+    .modal p {
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .shopList {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .shopItem {
+      text-align: right;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .shopItem h3 {
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .shopItem p {
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56,189,248,0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(125,211,252,0.22);
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    #touchHint {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="menuScreen" class="panel screen">
+      <div class="title">
+        <h1>⚔️ أسطورة الصائد</h1>
+        <p>
+          اجمع العملات والجواهر، اضرب الأعداء، اهزم الزعيم،
+          وطوّر قدراتك من المتجر بين المراحل.
+        </p>
+      </div>
+
+      <div class="grid2">
+        <div class="stat">
+          <div class="label">أفضل نقاط</div>
+          <div class="value" id="bestScoreMenu">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">أعلى مرحلة</div>
+          <div class="value" id="bestStageMenu">1</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <input id="playerNameInput" type="text" maxlength="16" placeholder="اكتب اسمك" />
+      </div>
+
+      <div class="actions">
+        <button id="startBtn">ابدأ اللعبة</button>
+        <button id="continueBtn" class="secondary">تحميل آخر حفظ</button>
+        <button id="resetSaveBtn" class="danger">مسح الحفظ</button>
+      </div>
+    </div>
+
+    <div id="hud">
+      <div class="hudItem">
+        <div class="small">الاسم</div>
+        <div class="big" id="hudName">-</div>
+      </div>
+      <div class="hudItem">
+        <div class="small">النقاط</div>
+        <div class="big" id="scoreEl">0</div>
+      </div>
+      <div class="hudItem">
+        <div class="small">الحياة</div>
+        <div class="big" id="livesEl">3</div>
+      </div>
+      <div class="hudItem">
+        <div class="small">المرحلة</div>
+        <div class="big" id="stageEl">1</div>
+      </div>
+      <div class="hudItem">
+        <div class="small">العملات</div>
+        <div class="big" id="coinsEl">0</div>
+      </div>
+      <div class="hudItem">
+        <div class="small">الجواهر</div>
+        <div class="big" id="gemsEl">0</div>
+      </div>
+      <div class="hudItem">
+        <div class="small">الأعداء</div>
+        <div class="big" id="killsEl">0</div>
+      </div>
+      <div class="hudItem">
+        <div class="small">الزعيم</div>
+        <div class="big" id="bossEl">--</div>
+      </div>
+    </div>
+
+    <div id="gameWrap">
+      <div id="game" class="panel">
+        <div id="player"><div class="mouth"></div></div>
+
+        <div id="stageScreen">
+          <div class="modal">
+            <h2 id="stageTitle">المرحلة 1</h2>
+            <p id="stageDesc">استعد</p>
+            <button id="stageGoBtn" class="success">ابدأ</button>
+          </div>
+        </div>
+
+        <div id="pauseOverlay">
+          <div class="modal">
+            <h2>⏸️ توقف</h2>
+            <p>اللعبة متوقفة مؤقتًا.</p>
+            <button id="resumeBtn">كمل</button>
+          </div>
+        </div>
+
+        <div id="shopScreen">
+          <div class="modal">
+            <h2>🛒 المتجر</h2>
+            <p>استخدم العملات والجواهر لتقوية شخصيتك قبل المرحلة التالية.</p>
+
+            <div class="shopList">
+              <div class="shopItem">
+                <h3>زيادة الحياة +1</h3>
+                <p>تزود الحد الأقصى للحياة.</p>
+                <button id="buyLifeBtn" class="secondary">شراء 25 عملة</button>
+              </div>
+
+              <div class="shopItem">
+                <h3>قوة الضرب +1</h3>
+                <p>كل طلقة تعمل ضرر أكبر.</p>
+                <button id="buyPowerBtn" class="secondary">شراء 35 عملة</button>
+              </div>
+
+              <div class="shopItem">
+                <h3>سرعة إطلاق +1</h3>
+                <p>تطلق أسرع.</p>
+                <button id="buyFireRateBtn" class="secondary">شراء 2 جوهرة</button>
+              </div>
+
+              <div class="shopItem">
+                <h3>شفاء كامل</h3>
+                <p>يرجع حياتك للحد الأقصى.</p>
+                <button id="healBtn" class="secondary">شراء 15 عملة</button>
+              </div>
+            </div>
+
+            <button id="nextStageBtn" class="success">المرحلة التالية</button>
+          </div>
+        </div>
+
+        <div id="winScreen">
+          <div class="modal">
+            <h2>🏆 فزت!</h2>
+            <p id="winText"></p>
+            <button id="playAgainBtn" class="success">ابدأ من جديد</button>
+            <button id="backMenuWinBtn" class="secondary">القائمة</button>
+          </div>
+        </div>
+
+        <div id="loseScreen">
+          <div class="modal">
+            <h2>💀 خسرت</h2>
+            <p id="loseText"></p>
+            <button id="retryBtn" class="danger">إعادة المحاولة</button>
+            <button id="backMenuLoseBtn" class="secondary">القائمة</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="touchHint">اسحب داخل الشاشة للحركة — الإطلاق تلقائي</div>
+
+      <div class="controls">
+        <button id="leftBtn" class="secondary">◀</button>
+        <button id="pauseBtn">⏸</button>
+        <button id="rightBtn" class="secondary">▶</button>
+      </div>
+
+      <div class="footerActions">
+        <button id="shopBtn" class="secondary">المتجر</button>
+        <button id="saveBtn" class="secondary">حفظ</button>
+        <button id="menuBtn" class="danger">القائمة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_KEY = "legend_hunter_save_v1";
+
+    const game = document.getElementById("game");
+    const player = document.getElementById("player");
+
+    const menuScreen = document.getElementById("menuScreen");
+    const hud = document.getElementById("hud");
+    const gameWrap = document.getElementById("gameWrap");
+
+    const playerNameInput = document.getElementById("playerNameInput");
+    const bestScoreMenu = document.getElementById("bestScoreMenu");
+    const bestStageMenu = document.getElementById("bestStageMenu");
+
+    const hudName = document.getElementById("hudName");
+    const scoreEl = document.getElementById("scoreEl");
+    const livesEl = document.getElementById("livesEl");
+    const stageEl = document.getElementById("stageEl");
+    const coinsEl = document.getElementById("coinsEl");
+    const gemsEl = document.getElementById("gemsEl");
+    const killsEl = document.getElementById("killsEl");
+    const bossEl = document.getElementById("bossEl");
+
+    const stageScreen = document.getElementById("stageScreen");
+    const stageTitle = document.getElementById("stageTitle");
+    const stageDesc = document.getElementById("stageDesc");
+
+    const pauseOverlay = document.getElementById("pauseOverlay");
+    const shopScreen = document.getElementById("shopScreen");
+    const winScreen = document.getElementById("winScreen");
+    const loseScreen = document.getElementById("loseScreen");
+    const winText = document.getElementById("winText");
+    const loseText = document.getElementById("loseText");
+
+    let state = {
+      playerName: "لاعب",
+      score: 0,
+      coins: 0,
+      gems: 0,
+      lives: 3,
+      maxLives: 3,
+      stage: 1,
+      kills: 0,
+      bossAlive: false,
+      bossHP: 0,
+      bossMaxHP: 0,
+      upgrades: {
+        power: 1,
+        fireRate: 1
+      }
+    };
+
+    let bestScore = 0;
+    let bestStage = 1;
+
+    let running = false;
+    let paused = false;
+    let inStageIntro = false;
+    let animationId = null;
+    let playerX = 0;
+    const playerWidth = 58;
+
+    let enemies = [];
+    let bullets = [];
+    let enemyBullets = [];
+    let drops = [];
+    let boss = null;
+
+    let fireTick = 0;
+    let enemySpawnTick = 0;
+    let frame = 0;
+    let stageKillsTarget = 10;
+    let stageKillProgress = 0;
+    let bossSpawned = false;
+
+    function loadMeta() {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        try {
+          const s = JSON.parse(raw);
+          bestScore = s.bestScore || 0;
+          bestStage = s.bestStage || 1;
+          bestScoreMenu.textContent = bestScore;
+          bestStageMenu.textContent = bestStage;
+          if (s.playerName) playerNameInput.value = s.playerName;
+        } catch (e) {}
+      } else {
+        bestScoreMenu.textContent = 0;
+        bestStageMenu.textContent = 1;
+      }
+    }
+
+    function saveGame() {
+      const payload = {
+        ...state,
+        bestScore,
+        bestStage
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      flashText("تم الحفظ", game.clientWidth / 2 - 30, 110);
+    }
+
+    function loadSave() {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      try {
+        const s = JSON.parse(raw);
+        state = {
+          playerName: s.playerName || "لاعب",
+          score: s.score || 0,
+          coins: s.coins || 0,
+          gems: s.gems || 0,
+          lives: s.lives || 3,
+          maxLives: s.maxLives || 3,
+          stage: s.stage || 1,
+          kills: s.kills || 0,
+          bossAlive: false,
+          bossHP: 0,
+          bossMaxHP: 0,
+          upgrades: {
+            power: s.upgrades?.power || 1,
+            fireRate: s.upgrades?.fireRate || 1
+          }
+        };
+        bestScore = s.bestScore || state.score || 0;
+        bestStage = s.bestStage || state.stage || 1;
+        playerNameInput.value = state.playerName;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function clearSave() {
+      localStorage.removeItem(SAVE_KEY);
+      bestScore = 0;
+      bestStage = 1;
+      bestScoreMenu.textContent = 0;
+      bestStageMenu.textContent = 1;
+      playerNameInput.value = "";
+    }
+
+    function defaultState() {
+      return {
+        playerName: playerNameInput.value.trim() || "لاعب",
+        score: 0,
+        coins: 0,
+        gems: 0,
+        lives: 3,
+        maxLives: 3,
+        stage: 1,
+        kills: 0,
+        bossAlive: false,
+        bossHP: 0,
+        bossMaxHP: 0,
+        upgrades: {
+          power: 1,
+          fireRate: 1
+        }
+      };
+    }
+
+    function showMenu() {
+      running = false;
+      paused = false;
+      inStageIntro = false;
+      cancelAnimationFrame(animationId);
+      clearWorld();
+      menuScreen.style.display = "block";
+      hud.style.display = "none";
+      gameWrap.style.display = "none";
+      stageScreen.style.display = "none";
+      pauseOverlay.style.display = "none";
+      shopScreen.style.display = "none";
+      winScreen.style.display = "none";
+      loseScreen.style.display = "none";
+      bestScoreMenu.textContent = bestScore;
+      bestStageMenu.textContent = bestStage;
+    }
+
+    function showGameUI() {
+      menuScreen.style.display = "none";
+      hud.style.display = "grid";
+      gameWrap.style.display = "flex";
+      winScreen.style.display = "none";
+      loseScreen.style.display = "none";
+    }
+
+    function setupGameWorld() {
+      clearWorld();
+      createStars();
+      playerX = (game.clientWidth - playerWidth) / 2;
+      updatePlayer();
+      frame = 0;
+      fireTick = 0;
+      enemySpawnTick = 0;
+      stageKillProgress = 0;
+      bossSpawned = false;
+      boss = null;
+      state.bossAlive = false;
+      state.bossHP = 0;
+      state.bossMaxHP = 0;
+      updateHUD();
+    }
+
+    function startNewGame() {
+      state = defaultState();
+      startStageIntro();
+    }
+
+    function continueSavedGame() {
+      if (!loadSave()) {
+        startNewGame();
+        return;
+      }
+      startStageIntro();
+    }
+
+    function startStageIntro() {
+      showGameUI();
+      setupGameWorld();
+      running = false;
+      paused = false;
+      inStageIntro = true;
+
+      stageKillsTarget = 8 + (state.stage * 4);
+
+      stageTitle.textContent = "المرحلة " + state.stage;
+      stageDesc.textContent =
+        state.stage < 3
+          ? "اقضِ على " + stageKillsTarget + " أعداء ثم واجه الزعيم."
+          : "المرحلة الأخيرة. الزعيم أقوى الآن.";
+
+      stageScreen.style.display = "flex";
+      updateHUD();
+    }
+
+    function beginStage() {
+      inStageIntro = false;
+      running = true;
+      paused = false;
+      stageScreen.style.display = "none";
+      loop();
+    }
+
+    function clearWorld() {
+      enemies.forEach(x => x.el.remove());
+      bullets.forEach(x => x.el.remove());
+      enemyBullets.forEach(x => x.el.remove());
+      drops.forEach(x => x.el.remove());
+      enemies = [];
+      bullets = [];
+      enemyBullets = [];
+      drops = [];
+      if (boss?.el) boss.el.remove();
+      boss = null;
+      game.querySelectorAll(".particle, .textFx, .star").forEach(x => x.remove());
+    }
+
+    function createStars() {
+      for (let i = 0; i < 26; i++) {
+        const s = document.createElement("div");
+        s.className = "star";
+        s.style.left = Math.random() * game.clientWidth + "px";
+        s.style.top = Math.random() * game.clientHeight + "px";
+        s.style.opacity = String(0.3 + Math.random() * 0.7);
+        game.appendChild(s);
+      }
+    }
+
+    function updateHUD() {
+      hudName.textContent = state.playerName;
+      scoreEl.textContent = state.score;
+      livesEl.textContent = state.lives + "/" + state.maxLives;
+      stageEl.textContent = state.stage;
+      coinsEl.textContent = state.coins;
+      gemsEl.textContent = state.gems;
+      killsEl.textContent = state.kills;
+      bossEl.textContent = state.bossAlive ? state.bossHP + "/" + state.bossMaxHP : "--";
+    }
+
+    function updatePlayer() {
+      const maxX = game.clientWidth - playerWidth;
+      if (playerX < 0) playerX = 0;
+      if (playerX > maxX) playerX = maxX;
+      player.style.left = playerX + "px";
+    }
+
+    function makeRect(obj) {
+      return {
+        left: obj.x,
+        right: obj.x + obj.w,
+        top: obj.y,
+        bottom: obj.y + obj.h
+      };
+    }
+
+    function overlaps(a, b) {
+      return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    }
+
+    function spawnEnemy() {
+      const el = document.createElement("div");
+      el.className = "enemy";
+      const x = Math.random() * (game.clientWidth - 42);
+      const enemy = {
+        el,
+        x,
+        y: -50,
+        w: 42,
+        h: 42,
+        hp: 2 + state.stage,
+        speed: 1.2 + state.stage * 0.35 + Math.random() * 0.5,
+        shootCooldown: 60 + Math.random() * 80
+      };
+      el.style.left = x + "px";
+      el.style.top = enemy.y + "px";
+      game.appendChild(el);
+      enemies.push(enemy);
+    }
+
+    function spawnBoss() {
+      const el = document.createElement("div");
+      el.className = "boss";
+      const hp = 24 + (state.stage * 10);
+      boss = {
+        el,
+        x: (game.clientWidth - 120) / 2,
+        y: 30,
+        w: 120,
+        h: 70,
+        hp,
+        maxHP: hp,
+        dir: 1,
+        speed: 1.8 + state.stage * 0.35,
+        shootCooldown: 40
+      };
+      el.style.left = boss.x + "px";
+      el.style.top = boss.y + "px";
+      game.appendChild(el);
+      state.bossAlive = true;
+      state.bossHP = boss.hp;
+      state.bossMaxHP = boss.maxHP;
+      updateHUD();
+      flashText("BOSS!", boss.x + 30, boss.y - 10);
+      beep(220, 0.18, "sawtooth");
+    }
+
+    function fireBullet() {
+      const el = document.createElement("div");
+      el.className = "bullet";
+      const bullet = {
+        el,
+        x: playerX + playerWidth / 2 - 4,
+        y: game.clientHeight - 90,
+        w: 8,
+        h: 18,
+        speed: 7
+      };
+      el.style.left = bullet.x + "px";
+      el.style.top = bullet.y + "px";
+      game.appendChild(el);
+      bullets.push(bullet);
+    }
+
+    function fireEnemyBullet(x, y, speed = 4) {
+      const el = document.createElement("div");
+      el.className = "enemyBullet";
+      const bullet = {
+        el,
+        x,
+        y,
+        w: 10,
+        h: 18,
+        speed
+      };
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      game.appendChild(el);
+      enemyBullets.push(bullet);
+    }
+
+    function spawnDrop(type, x, y) {
+      const el = document.createElement("div");
+      el.className = type;
+      const w = type === "gem" ? 22 : 24;
+      const h = w;
+      const drop = { el, type, x, y, w, h, speed: 2.2 };
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      game.appendChild(el);
+      drops.push(drop);
+    }
+
+    function createParticles(x, y, count = 10) {
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.style.left = x + "px";
+        p.style.top = y + "px";
+        game.appendChild(p);
+
+        const dx = (Math.random() - 0.5) * 70;
+        const dy = (Math.random() - 0.5) * 70;
+        const start = performance.now();
+
+        function anim(now) {
+          const t = Math.min(1, (now - start) / 450);
+          p.style.transform = `translate(${dx * t}px, ${dy * t}px) scale(${1 - t})`;
+          p.style.opacity = String(1 - t);
+          if (t < 1) requestAnimationFrame(anim);
+          else p.remove();
+        }
+        requestAnimationFrame(anim);
+      }
+    }
+
+    function flashText(text, x, y) {
+      const t = document.createElement("div");
+      t.className = "textFx";
+      t.textContent = text;
+      t.style.left = x + "px";
+      t.style.top = y + "px";
+      game.appendChild(t);
+      setTimeout(() => t.remove(), 720);
+    }
+
+    function beep(freq = 600, duration = 0.05, type = "square") {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = 0.035;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function damagePlayer(amount) {
+      state.lives -= amount;
+      if (state.lives < 0) state.lives = 0;
+      updateHUD();
+      game.style.boxShadow = "inset 0 0 80px rgba(239,68,68,0.30), 0 15px 35px rgba(0,0,0,0.35)";
+      setTimeout(() => {
+        game.style.boxShadow = "inset 0 0 50px rgba(255,255,255,0.04), 0 15px 35px rgba(0,0,0,0.35)";
+      }, 160);
+      beep(180, 0.12, "sawtooth");
+
+      if (state.lives <= 0) {
+        loseGame();
+      }
+    }
+
+    function handleEnemyDeath(enemy, index) {
+      createParticles(enemy.x + 20, enemy.y + 20, 12);
+      state.score += 10;
+      state.coins += 3;
+      state.kills += 1;
+      stageKillProgress += 1;
+      flashText("+10", enemy.x, enemy.y);
+      beep(500, 0.06, "triangle");
+
+      if (Math.random() < 0.22) spawnDrop("coin", enemy.x + 8, enemy.y + 8);
+      if (Math.random() < 0.08) spawnDrop("gem", enemy.x + 10, enemy.y + 8);
+
+      enemy.el.remove();
+      enemies.splice(index, 1);
+      updateHUD();
+
+      if (!bossSpawned && stageKillProgress >= stageKillsTarget) {
+        bossSpawned = true;
+        spawnBoss();
+      }
+    }
+
+    function handleBossDeath() {
+      createParticles(boss.x + 60, boss.y + 35, 24);
+      state.score += 120;
+      state.coins += 20;
+      state.gems += 4;
+      flashText("Boss Down!", boss.x + 10, boss.y);
+      beep(760, 0.15, "triangle");
+
+      boss.el.remove();
+      boss = null;
+      state.bossAlive = false;
+      state.bossHP = 0;
+      state.bossMaxHP = 0;
+      updateHUD();
+
+      if (state.stage >= 3) {
+        winGame();
+      } else {
+        running = false;
+        state.stage += 1;
+        if (state.stage > bestStage) bestStage = state.stage;
+        if (state.score > bestScore) bestScore = state.score;
+        updateHUD();
+        saveGame();
+        openShop();
+      }
+    }
+
+    function openShop() {
+      paused = true;
+      shopScreen.style.display = "flex";
+    }
+
+    function closeShopAndStartNextStage() {
+      shopScreen.style.display = "none";
+      paused = false;
+      startStageIntro();
+    }
+
+    function winGame() {
+      running = false;
+      paused = false;
+      if (state.score > bestScore) bestScore = state.score;
+      if (state.stage > bestStage) bestStage = state.stage;
+      saveGame();
+      winText.innerHTML =
+        `أحسنت يا <strong>${state.playerName}</strong><br>` +
+        `النقاط: <strong>${state.score}</strong><br>` +
+        `العملات: <strong>${state.coins}</strong><br>` +
+        `الجواهر: <strong>${state.gems}</strong>`;
+      winScreen.style.display = "flex";
+    }
+
+    function loseGame() {
+      running = false;
+      paused = false;
+      if (state.score > bestScore) bestScore = state.score;
+      if (state.stage > bestStage) bestStage = state.stage;
+      saveGame();
+      loseText.innerHTML =
+        `وصلت للمرحلة <strong>${state.stage}</strong><br>` +
+        `النقاط: <strong>${state.score}</strong><br>` +
+        `عدد الأعداء: <strong>${state.kills}</strong>`;
+      loseScreen.style.display = "flex";
+    }
+
+    function updateBullets() {
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        b.y -= b.speed;
+        b.el.style.top = b.y + "px";
+
+        let removed = false;
+        const bRect = makeRect(b);
+
+        for (let j = enemies.length - 1; j >= 0; j--) {
+          const en = enemies[j];
+          if (overlaps(bRect, makeRect(en))) {
+            en.hp -= state.upgrades.power;
+            createParticles(b.x, b.y, 5);
+            b.el.remove();
+            bullets.splice(i, 1);
+            removed = true;
+
+            if (en.hp <= 0) {
+              handleEnemyDeath(en, j);
+            }
+            break;
+          }
+        }
+
+        if (removed) continue;
+
+        if (boss && overlaps(bRect, makeRect(boss))) {
+          boss.hp -= state.upgrades.power;
+          state.bossHP = Math.max(0, boss.hp);
+          updateHUD();
+          createParticles(b.x, b.y, 6);
+          b.el.remove();
+          bullets.splice(i, 1);
+          if (boss.hp <= 0) handleBossDeath();
+          continue;
+        }
+
+        if (b.y < -30) {
+          b.el.remove();
+          bullets.splice(i, 1);
+        }
+      }
+    }
+
+    function updateEnemyBullets() {
+      const pRect = {
+        left: playerX,
+        right: playerX + playerWidth,
+        top: game.clientHeight - 74,
+        bottom: game.clientHeight - 16
+      };
+
+      for (let i = enemyBullets.length - 1; i >= 0; i--) {
+        const b = enemyBullets[i];
+        b.y += b.speed;
+        b.el.style.top = b.y + "px";
+
+        if (overlaps(makeRect(b), pRect)) {
+          createParticles(b.x, b.y, 10);
+          b.el.remove();
+          enemyBullets.splice(i, 1);
+          damagePlayer(1);
+          continue;
+        }
+
+        if (b.y > game.clientHeight + 30) {
+          b.el.remove();
+          enemyBullets.splice(i, 1);
+        }
+      }
+    }
+
+    function updateEnemies() {
+      const pRect = {
+        left: playerX,
+        right: playerX + playerWidth,
+        top: game.clientHeight - 74,
+        bottom: game.clientHeight - 16
+      };
+
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const en = enemies[i];
+        en.y += en.speed;
+        en.el.style.top = en.y + "px";
+
+        en.shootCooldown--;
+        if (en.shootCooldown <= 0) {
+          en.shootCooldown = 80 - state.stage * 8 + Math.random() * 60;
+          fireEnemyBullet(en.x + 16, en.y + 34, 3.5 + state.stage * 0.4);
+        }
+
+        if (overlaps(makeRect(en), pRect)) {
+          createParticles(en.x, en.y, 12);
+          en.el.remove();
+          enemies.splice(i, 1);
+          damagePlayer(1);
+          continue;
+        }
+
+        if (en.y > game.clientHeight + 50) {
+          en.el.remove();
+          enemies.splice(i, 1);
+        }
+      }
+    }
+
+    function updateBoss() {
+      if (!boss) return;
+
+      boss.x += boss.dir * boss.speed;
+      if (boss.x <= 0 || boss.x + boss.w >= game.clientWidth) boss.dir *= -1;
+      boss.el.style.left = boss.x + "px";
+
+      boss.shootCooldown--;
+      if (boss.shootCooldown <= 0) {
+        boss.shootCooldown = Math.max(18, 42 - state.stage * 5);
+        fireEnemyBullet(boss.x + 18, boss.y + 50, 4.2 + state.stage * 0.5);
+        fireEnemyBullet(boss.x + 55, boss.y + 50, 4.6 + state.stage * 0.5);
+        fireEnemyBullet(boss.x + 92, boss.y + 50, 4.2 + state.stage * 0.5);
+      }
+    }
+
+    function updateDrops() {
+      const pRect = {
+        left: playerX,
+        right: playerX + playerWidth,
+        top: game.clientHeight - 74,
+        bottom: game.clientHeight - 16
+      };
+
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const d = drops[i];
+        d.y += d.speed;
+        d.el.style.top = d.y + "px";
+
+        if (overlaps(makeRect(d), pRect)) {
+          if (d.type === "coin") {
+            state.coins += 5;
+            state.score += 5;
+            flashText("+5 عملات", d.x - 4, d.y);
+            beep(700, 0.04, "square");
+          } else {
+            state.gems += 1;
+            state.score += 12;
+            flashText("+1 جوهرة", d.x - 4, d.y);
+            beep(850, 0.06, "triangle");
+          }
+          createParticles(d.x, d.y, 10);
+          d.el.remove();
+          drops.splice(i, 1);
+          updateHUD();
+          continue;
+        }
+
+        if (d.y > game.clientHeight + 30) {
+          d.el.remove();
+          drops.splice(i, 1);
+        }
+      }
+    }
+
+    function gameLoopLogic() {
+      frame++;
+
+      const fireDelay = Math.max(7, 22 - state.upgrades.fireRate * 3);
+      fireTick++;
+      if (fireTick >= fireDelay) {
+        fireTick = 0;
+        fireBullet();
+      }
+
+      if (!bossSpawned) {
+        enemySpawnTick++;
+        const delay = Math.max(22, 60 - state.stage * 8);
+        if (enemySpawnTick >= delay) {
+          enemySpawnTick = 0;
+          spawnEnemy();
+        }
+      }
+
+      updateBullets();
+      updateEnemyBullets();
+      updateEnemies();
+      updateBoss();
+      updateDrops();
+    }
+
+    function loop() {
+      if (!running) return;
+      if (!paused) {
+        gameLoopLogic();
+      }
+      animationId = requestAnimationFrame(loop);
+    }
+
+    function movePlayer(dir) {
+      if (!running || paused) return;
+      playerX += dir * 22;
+      updatePlayer();
+    }
+
+    function moveTo(clientX) {
+      if ((!running && !inStageIntro) || paused) return;
+      const rect = game.getBoundingClientRect();
+      playerX = clientX - rect.left - playerWidth / 2;
+      updatePlayer();
+    }
+
+    function togglePause() {
+      if (!running) return;
+      paused = !paused;
+      pauseOverlay.style.display = paused ? "flex" : "none";
+      document.getElementById("pauseBtn").textContent = paused ? "▶" : "⏸";
+    }
+
+    function buyLife() {
+      if (state.coins < 25) return flashText("عملات غير كافية", 120, 120);
+      state.coins -= 25;
+      state.maxLives += 1;
+      state.lives += 1;
+      updateHUD();
+    }
+
+    function buyPower() {
+      if (state.coins < 35) return flashText("عملات غير كافية", 120, 120);
+      state.coins -= 35;
+      state.upgrades.power += 1;
+      updateHUD();
+    }
+
+    function buyFireRate() {
+      if (state.gems < 2) return flashText("جواهر غير كافية", 120, 120);
+      state.gems -= 2;
+      state.upgrades.fireRate += 1;
+      updateHUD();
+    }
+
+    function healFull() {
+      if (state.coins < 15) return flashText("عملات غير كافية", 120, 120);
+      state.coins -= 15;
+      state.lives = state.maxLives;
+      updateHUD();
+    }
+
+    document.getElementById("startBtn").addEventListener("click", startNewGame);
+    document.getElementById("continueBtn").addEventListener("click", continueSavedGame);
+    document.getElementById("resetSaveBtn").addEventListener("click", clearSave);
+
+    document.getElementById("stageGoBtn").addEventListener("click", beginStage);
+    document.getElementById("resumeBtn").addEventListener("click", togglePause);
+
+    document.getElementById("leftBtn").addEventListener("click", () => movePlayer(-1));
+    document.getElementById("rightBtn").addEventListener("click", () => movePlayer(1));
+    document.getElementById("pauseBtn").addEventListener("click", togglePause);
+
+    document.getElementById("shopBtn").addEventListener("click", () => {
+      if (!running) return;
+      paused = true;
+      shopScreen.style.display = "flex";
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", saveGame);
+    document.getElementById("menuBtn").addEventListener("click", showMenu);
+
+    document.getElementById("buyLifeBtn").addEventListener("click", buyLife);
+    document.getElementById("buyPowerBtn").addEventListener("click", buyPower);
+    document.getElementById("buyFireRateBtn").addEventListener("click", buyFireRate);
+    document.getElementById("healBtn").addEventListener("click", healFull);
+    document.getElementById("nextStageBtn").addEventListener("click", closeShopAndStartNextStage);
+
+    document.getElementById("playAgainBtn").addEventListener("click", startNewGame);
+    document.getElementById("backMenuWinBtn").addEventListener("click", showMenu);
+    document.getElementById("retryBtn").addEventListener("click", continueSavedGame);
+    document.getElementById("backMenuLoseBtn").addEventListener("click", showMenu);
+
+    let touchActive = false;
+    game.addEventListener("touchstart", (e) => {
+      const t = e.touches[0];
+      touchActive = true;
+      moveTo(t.clientX);
+    }, { passive: true });
+
+    game.addEventListener("touchmove", (e) => {
+      if (!touchActive) return;
+      const t = e.touches[0];
+      moveTo(t.clientX);
+    }, { passive: true });
+
+    game.addEventListener("touchend", () => {
+      touchActive = false;
+    });
+
+    window.addEventListener("resize", () => {
+      updatePlayer();
+    });
+
+    loadMeta();
+    showMenu();
+  </script>
+</body>
+</html>
